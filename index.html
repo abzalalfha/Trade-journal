@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1018">
+<meta name="description" content="Private offline-first trading journal">
+<link rel="manifest" href="manifest.webmanifest">
+<title>TradeJournal — Indian Options Performance Terminal</title>
+<style>
+:root{--bg:#090c12;--panel:#11151d;--panel2:#171d27;--line:#252c38;--text:#f1f4f8;--muted:#8c96a6;--green:#43c995;--red:#f07882;--blue:#78a9ff;--amber:#f2bd69;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#151c29 0,#090c12 58%);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1250px;margin:auto;padding:22px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#4f8cff,#26d6a0);display:grid;place-items:center;color:#06111c;font-weight:900;font-size:21px}.brand h1{font-size:20px;margin:0;letter-spacing:.2px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.local{font-size:12px;color:var(--green);border:1px solid #245943;background:#10271f;padding:7px 10px;border-radius:99px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 15px;margin-bottom:15px}nav button,.btn{border:1px solid var(--line);background:#111d30;color:var(--muted);padding:10px 14px;border-radius:11px;white-space:nowrap}nav button.active,.btn.primary{background:#2868d8;border-color:#2868d8;color:white}button:hover{filter:brightness(1.12)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:linear-gradient(145deg,#141a24,#10151d);border:1px solid var(--line);border-radius:var(--radius);padding:17px;min-width:0}.metric .label{font-size:12px;color:var(--muted)}.metric .value{font-size:25px;font-weight:750;margin-top:7px;letter-spacing:-.5px}.positive{color:var(--green)!important}.negative{color:var(--red)!important}.muted{color:var(--muted)}.section{margin-top:19px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}.section-head h2{font-size:17px;margin:0}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:13px}.empty{padding:30px 10px;text-align:center;color:var(--muted)}.barrow{display:grid;grid-template-columns:105px 1fr 75px;gap:10px;align-items:center;margin:12px 0;font-size:12px}.bar{height:8px;background:#25334b;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#4c91ff,#39d7a2);border-radius:99px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#0c1119;border:1px solid #30415c;color:var(--text);padding:11px 12px;border-radius:10px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue)}textarea{min-height:75px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.smallbtn{padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:#142137;color:var(--text);font-size:12px}.tag{display:inline-block;padding:3px 8px;border-radius:99px;background:#1a2a43;color:#b9cfff;font-size:11px}.reportbox{white-space:pre-wrap;color:#d8e3f6;line-height:1.7}.hidden{display:none!important}.note{font-size:12px;color:var(--muted);margin-top:10px}.filelabel{display:inline-flex;align-items:center;gap:8px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e8f1ff;color:#08111e;padding:10px 16px;border-radius:10px;box-shadow:0 8px 30px #0008;z-index:5}.subnav{display:flex;gap:8px;flex-wrap:wrap}.subnav button{border:1px solid var(--line);background:#111d30;color:var(--muted);padding:8px 12px;border-radius:9px}.subnav button.active{color:white;border-color:#477fdf;background:#1a3765}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}@media(max-width:520px){.app{padding:15px 12px 45px}.top{align-items:flex-start}.brand h1{font-size:17px}.local{font-size:10px}.grid{gap:9px}.card{padding:13px}.metric .value{font-size:21px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.section-head{align-items:flex-start;flex-direction:column}}
+
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 18px}.eyebrow{font-size:10px;letter-spacing:1.8px;color:#7f8b9d;font-weight:750}.hero h2{font-size:25px;letter-spacing:-.8px;margin:3px 0}.hero p{margin:0;color:var(--muted);font-size:13px}.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpi{background:linear-gradient(145deg,#171e29,#111720);border:1px solid var(--line);border-radius:15px;padding:16px}.kpi .label{font-size:11px;color:var(--muted);letter-spacing:.5px}.kpi .value{font-size:25px;font-weight:800;letter-spacing:-.7px;margin-top:5px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.calday{background:#171d27;border:1px solid #242c38;border-radius:9px;min-height:58px;padding:7px;font-size:11px;color:#dce2eb;cursor:pointer}.calday .pnl{display:block;font-size:10px;margin-top:5px;font-weight:700}.calday.win{background:#13251f;border-color:#24513f}.calday.loss{background:#2a191e;border-color:#59303a}.calday.emptyday{opacity:.35}.calhead{text-align:center;color:#7f8b9d;font-size:10px;padding:4px}.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:5px 9px;font-size:11px;color:var(--muted)}.chartbox{width:100%;overflow:hidden}.chartbox svg{width:100%;height:auto;display:block}.asset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.asset{background:#171d27;border:1px solid var(--line);padding:13px;border-radius:13px}.asset strong{display:block;font-size:13px}.asset span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.report-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.report-kpi{background:#171d27;border:1px solid var(--line);padding:12px;border-radius:12px}.report-kpi small{display:block;color:var(--muted);font-size:10px}.report-kpi b{display:block;font-size:18px;margin-top:4px}.insight{border:1px solid var(--line);background:#171d27;border-radius:12px;padding:13px;margin:9px 0}.insight h3{font-size:13px;margin:0 0 6px}.insight p{font-size:12px;color:#c4cbd5;margin:0;line-height:1.65}.chatlog{display:flex;flex-direction:column;gap:9px;max-height:420px;overflow:auto}.chatmsg{padding:11px 13px;border-radius:12px;background:#171d27;border:1px solid var(--line);font-size:13px;white-space:pre-wrap;line-height:1.6}.chatmsg.user{background:#17243a;border-color:#29466f;margin-left:9%}.chatmsg.bot{margin-right:5%}.score-row{display:grid;grid-template-columns:110px 1fr 42px;gap:9px;align-items:center;margin:12px 0;font-size:12px}.scoretrack{height:8px;background:#27303d;border-radius:20px;overflow:hidden}.scoretrack span{height:100%;display:block;background:linear-gradient(90deg,#4d91ff,#45c995)}.navhint{color:var(--muted);font-size:11px}
+@media print{body{background:#fff;color:#111}.app>header,.app>nav,.app>footer,.page:not(#reports),#reports>.section-head,#reports .actions,.note{display:none!important}#reports{display:block!important}.card,.report-kpi,.insight{background:#fff!important;color:#111!important;border:1px solid #ddd!important;box-shadow:none!important}.reportbox{color:#111!important}.report-kpi small,.insight p{color:#333!important}.positive{color:#087a4b!important}.negative{color:#b21f32!important}}
+@media(max-width:850px){.kpi-grid,.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.hero h2{font-size:21px}.kpi{padding:12px}.kpi .value{font-size:21px}.calday{min-height:48px;padding:5px 3px;font-size:10px}.calday .pnl{font-size:9px}.report-grid{gap:7px}.report-kpi{padding:9px}.report-kpi b{font-size:16px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">T</div><div><h1>TradeJournal</h1><p>Your process. Your data. Your edge.</p></div></div><div class="local">● Stored on this device</div></header>
+<nav id="nav">
+<button class="active" data-page="dashboard">Overview</button><button data-page="add">＋ Add trade</button><button data-page="history">Trade log</button><button data-page="analysis">Analytics & strategies</button><button data-page="daily">Daily journal</button><button data-page="reports">Weekly reports</button><button data-page="coach">AI coach</button><button data-page="settings">Settings & backup</button>
+</nav>
+
+<section id="dashboard" class="page">
+<div class="hero"><div><div class="eyebrow">YOUR PERSONAL PERFORMANCE TERMINAL</div><h2>Trade. Analyse. Improve.</h2><p id="dateLabel"></p></div><button class="btn primary" onclick="go('add')">＋ Record trade</button></div>
+<div class="kpi-grid" id="metrics"></div>
+<div class="two section">
+ <div class="card"><div class="section-head"><h2>Monthly P&L calendar</h2><input id="calendarMonth" type="month" style="max-width:155px" onchange="renderCalendar()"></div><div id="calendar"></div><div class="note">Select a date to open its trades. Green = profit · Red = loss · Grey = no trades.</div></div>
+ <div class="card"><div class="section-head"><h2>Trading discipline</h2><span class="pill">From your journal</span></div><div id="discipline"></div><div class="section"><h2 style="font-size:14px">Three-part scorecard</h2><div id="scorecard"></div></div></div>
+</div>
+<div class="two section">
+ <div class="card"><div class="section-head"><h2>Cumulative net P&L</h2><span class="pill">All recorded trades</span></div><div id="equityCurve" class="chartbox"></div></div>
+ <div class="card"><div class="section-head"><h2>Recent trades</h2><button class="smallbtn" onclick="go('history')">View all</button></div><div id="recent"></div></div>
+</div>
+<div class="card section"><div class="section-head"><h2>Daily net P&L · Last 7 days</h2></div><div id="dailyChart"></div></div>
+<div class="card section"><div class="section-head"><h2>Index watchlist</h2><span class="pill">Manual / demo only · not live market data</span></div><div class="asset-grid"><div class="asset"><strong>NIFTY</strong><span>Options journal</span></div><div class="asset"><strong>BANKNIFTY</strong><span>Options journal</span></div><div class="asset"><strong>FINNIFTY</strong><span>Options journal</span></div><div class="asset"><strong>SENSEX</strong><span>Options journal</span></div></div></div>
+</section>
+<section id="add" class="page hidden">
+<div class="section-head"><h2 id="formTitle">Record a trade</h2><span class="tag">Manual + screenshot attachment</span></div>
+<div class="card">
+<form id="tradeForm">
+<input type="hidden" id="tradeId">
+<div class="formgrid">
+<div class="field"><label>Trade date *</label><input id="date" type="date" required></div>
+<div class="field"><label>Instrument</label><select id="instrument"><option>NIFTY</option><option>BANKNIFTY</option><option>SENSEX</option><option>FINNIFTY</option><option>Stock options</option><option>Other</option></select></div>
+<div class="field"><label>Option type</label><select id="optionType"><option>CE</option><option>PE</option><option>Futures</option><option>Equity</option></select></div>
+<div class="field"><label>Position direction</label><select id="direction"><option value="long">Long (Buy first, sell to exit)</option><option value="short">Short (Sell first, buy to exit)</option></select></div>
+<div class="field"><label>Strike price</label><input id="strike" type="number" step="any" placeholder="e.g. 24500"></div>
+<div class="field"><label>Expiry</label><input id="expiry" type="date"></div>
+<div class="field"><label>Quantity (total units) *</label><input id="qty" type="number" min="1" step="1" required placeholder="e.g. 75"></div>
+<div class="field"><label>Entry premium / price *</label><input id="entry" type="number" min="0" step="any" required></div>
+<div class="field"><label>Exit premium / price *</label><input id="exit" type="number" min="0" step="any" required></div>
+<div class="field"><label>Charges (₹)</label><input id="charges" type="number" min="0" step="any" value="0"></div>
+<div class="field"><label>Stop loss (price)</label><input id="sl" type="number" min="0" step="any"></div>
+<div class="field"><label>Target (price)</label><input id="target" type="number" min="0" step="any"></div>
+<div class="field"><label>Strategy / setup</label><input id="strategy" list="strategies" placeholder="e.g. Failed Auction at Base"><datalist id="strategies"><option>Opening Range Breakout</option><option>Base Over Base</option><option>Failed Auction at Base</option><option>VWAP</option><option>Support / Resistance</option><option>Other</option></datalist></div>
+<div class="field"><label>Market bias</label><select id="bias"><option>Neutral</option><option>Bullish</option><option>Bearish</option></select></div>
+<div class="field"><label>Entry time</label><input id="entryTime" type="time"></div>
+<div class="field"><label>Exit reason</label><select id="exitReason"><option>Target hit</option><option>Stop loss hit</option><option>Trailing stop</option><option>Manual exit</option><option>Time-based exit</option><option>Other</option></select></div>
+<div class="field"><label>Emotion before entry</label><select id="emotion"><option>Calm</option><option>Confident</option><option>Fearful</option><option>Greedy</option><option>FOMO</option><option>Frustrated</option><option>Tired</option></select></div>
+<div class="field"><label>Did you follow your plan?</label><select id="followed"><option value="yes">Yes</option><option value="no">No</option><option value="partial">Partially</option></select></div>
+<div class="field"><label>Mistake (if any)</label><select id="mistake"><option>None</option><option>FOMO entry</option><option>Revenge trading</option><option>Overtrading</option><option>Early exit</option><option>Late entry</option><option>Ignored stop loss</option><option>Against market bias</option><option>Unplanned trade</option><option>Oversized position</option><option>Other</option></select></div>
+<div class="field"><label>Entry setup</label><select id="setup"><option>Not specified</option><option>Base breakout</option><option>Base over base</option><option>Failed auction</option><option>Support / resistance</option><option>Breakout and retest</option><option>Liquidity sweep</option><option>Trend continuation</option><option>Other</option></select></div>
+<div class="field"><label>Market condition</label><select id="marketCondition"><option>Not specified</option><option>Trending</option><option>Ranging</option><option>Volatile</option><option>Choppy</option></select></div>
+<div class="field"><label>Entry confirmation</label><input id="confirmation" placeholder="e.g. candle close, retest, volume"></div>
+<div class="field"><label>What invalidates the idea?</label><input id="invalidation" placeholder="e.g. close back below base"></div>
+<div class="field"><label>Confidence before entry</label><select id="confidence"><option>Not recorded</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+<div class="field"><label>Planned trade?</label><select id="planned"><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div class="field"><label>Exit time</label><input id="exitTime" type="time"></div>
+<div class="field"><label>Execution quality</label><select id="execution"><option>Not reviewed</option><option>Good</option><option>Average</option><option>Poor</option></select></div>
+<div class="field full"><label>Why did you enter? What confirmed the setup?</label><textarea id="reason" placeholder="Describe your entry logic, market context and what you expected..."></textarea></div>
+<div class="field full"><label>What went right?</label><textarea id="wentRight" placeholder="What did you execute well?"></textarea></div>
+<div class="field full"><label>What went wrong?</label><textarea id="wentWrong" placeholder="What did not go according to plan?"></textarea></div>
+<div class="field full"><label>What would you do differently next time?</label><textarea id="nextTime" placeholder="One practical lesson from this trade..."></textarea></div>
+<div class="field full"><label>What went well / what did you learn?</label><textarea id="lesson" placeholder="Write an honest review..."></textarea></div>
+<div class="field full"><label>Chart / broker screenshot (optional)</label><input id="screenshots" type="file" accept="image/*" multiple><div class="note">Images are saved inside this device's local database with the trade. Large images use device storage.</div><div id="existingImages" class="note"></div></div>
+</div>
+<div class="actions"><button class="btn primary" type="submit">Save trade</button><button class="btn" type="button" onclick="resetForm()">Clear form</button></div>
+</form>
+</div>
+</section>
+
+<section id="history" class="page hidden">
+<div class="section-head"><h2>Trade history</h2><input id="searchTrades" placeholder="Search instrument, setup, mistake…" style="max-width:280px"></div>
+<div class="card tablewrap"><table><thead><tr><th>Date</th><th>Instrument</th><th>Type</th><th>Setup</th><th>Qty</th><th>Net P&L</th><th>Plan</th><th>Actions</th></tr></thead><tbody id="tradeRows"></tbody></table><div id="historyEmpty" class="empty hidden">No trades yet. Add your first trade to get started.</div></div>
+</section>
+
+<section id="analysis" class="page hidden">
+<div class="section-head"><h2>Strategy & behaviour analysis</h2><span class="muted">Based on saved trades</span></div>
+<div class="two"><div class="card"><h2 style="font-size:16px">Performance by strategy</h2><div id="strategyStats"></div></div><div class="card"><h2 style="font-size:16px">Win / loss distribution</h2><div id="winLossDonut"></div><div id="mistakeStats"></div></div></div>
+<div class="card section"><h2 style="font-size:16px">Psychology & discipline</h2><div id="psychStats"></div></div><div class="card section"><h2 style="font-size:16px">Instrument and option-side performance</h2><div id="instrumentStats"></div></div>
+</section>
+
+<section id="daily" class="page hidden">
+<div class="section-head"><div><h2>Daily trading journal</h2><div class="note">Capture market context, mindset and lessons for each session.</div></div><input id="dailyDate" type="date" style="max-width:170px"></div>
+<div class="card"><form id="dailyForm"><div class="formgrid">
+<div class="field"><label>Market bias</label><select id="dailyBias"><option>Neutral</option><option>Bullish</option><option>Bearish</option><option>Sideways</option></select></div>
+<div class="field"><label>Market condition</label><select id="dailyCondition"><option>Not specified</option><option>Trending</option><option>Ranging</option><option>Volatile</option><option>Choppy</option></select></div>
+<div class="field full"><label>What was your plan before the session?</label><textarea id="dailyPlan"></textarea></div>
+<div class="field full"><label>What went well?</label><textarea id="dailyGood"></textarea></div>
+<div class="field full"><label>What went wrong?</label><textarea id="dailyBad"></textarea></div>
+<div class="field full"><label>What did you learn today?</label><textarea id="dailyLesson"></textarea></div>
+<div class="field full"><label>Tomorrow's improvement plan</label><textarea id="dailyTomorrow"></textarea></div>
+</div><div class="actions"><button class="btn primary" type="submit">Save daily reflection</button><span class="note" id="dailySaved"></span></div></form></div>
+<div class="card section"><h2 style="font-size:15px">Daily discipline checklist</h2><div class="formgrid"><label><input type="checkbox" id="dFollow" style="width:auto;margin-right:8px"> Followed my trading plan</label><label><input type="checkbox" id="dNoRevenge" style="width:auto;margin-right:8px"> Avoided revenge trading</label><label><input type="checkbox" id="dNoOvertrade" style="width:auto;margin-right:8px"> Avoided overtrading</label><label><input type="checkbox" id="dStop" style="width:auto;margin-right:8px"> Respected stop loss</label><label><input type="checkbox" id="dConfirm" style="width:auto;margin-right:8px"> Waited for confirmation</label><label><input type="checkbox" id="dNoFomo" style="width:auto;margin-right:8px"> Avoided FOMO</label></div></div>
+</section>
+<section id="reports" class="page hidden">
+<div class="section-head"><h2>Weekly review</h2><input id="weekPicker" type="date" style="max-width:180px"></div>
+<div class="card"><div class="section-head"><h2 id="weekTitle">Your weekly report</h2><div class="actions"><button class="btn" onclick="renderWeekly()">Generate report</button><button class="btn" onclick="copyReport()">Copy report</button><button class="btn" onclick="printReport()">Print / PDF</button></div></div><div id="weeklyVisual"></div><div id="weeklyReport" class="reportbox"></div><p class="note">Reports are generated locally from your saved trades when opened or requested. This offline build uses transparent rule-based coaching, not a hosted generative AI model.</p></div>
+</section>
+
+<section id="coach" class="page hidden">
+<div class="section-head"><div><h2>Personal trading coach</h2><div class="note">Ask questions about your own saved trade history.</div></div><span class="pill">Private · Local analysis</span></div>
+<div class="two"><div class="card"><h2 style="font-size:15px">Your current patterns</h2><div id="coachInsights"></div></div><div class="card"><h2 style="font-size:15px">Three scores</h2><div id="coachScores"></div><p class="note">Scores are transparent journal heuristics, not a prediction of future profitability.</p></div></div><div class="card section"><h2 style="font-size:15px">Personal trading knowledge base</h2><p class="note">Lessons collected from your saved post-trade reflections. Add a lesson to a trade to build this library.</p><div id="knowledgeBase"></div></div>
+<div class="card section"><div class="section-head"><h2>Ask your trading journal</h2><span class="pill">Answers grounded in saved records</span></div><div class="chatlog" id="chatlog"><div class="chatmsg bot">Hi. I can analyse your recorded trades, setups, CE/PE results, emotions, mistakes and weekly progress. Ask me a question to begin.</div></div><form id="coachForm" class="actions"><input id="coachQuestion" placeholder="e.g. What mistake cost me the most this month?" style="flex:1;min-width:190px"><button class="btn primary" type="submit">Ask coach</button></form><div class="actions"><button class="smallbtn" onclick="askPreset('Which setups have performed best for me?')">Best setups</button><button class="smallbtn" onclick="askPreset('What is my most repeated mistake?')">Repeated mistakes</button><button class="smallbtn" onclick="askPreset('Compare my CE and PE performance.')">CE vs PE</button><button class="smallbtn" onclick="askPreset('Am I following my trading plan?')">Discipline</button></div></div>
+</section>
+<section id="settings" class="page hidden">
+<div class="section-head"><h2>Backup & settings</h2></div>
+<div class="card section">
+<h3>Cloud sync · Windows + iPhone</h3>
+<p class="muted">Connect your own Supabase project. Your trades stay private to your signed-in account. Local storage remains available offline.</p>
+<div class="formgrid">
+<div class="field full"><label>Supabase Project URL</label><input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></div>
+<div class="field full"><label>Supabase Publishable key</label><input id="supabaseKey" type="password" placeholder="sb_publishable_…" autocomplete="off"></div>
+<div class="field"><label>Email</label><input id="cloudEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+<div class="field"><label>Password</label><input id="cloudPassword" type="password" placeholder="Create a strong password" autocomplete="current-password"></div>
+</div>
+<div class="actions">
+<button class="btn primary" onclick="saveCloudSettings()">Save connection</button>
+<button class="btn" onclick="cloudSignUp()">Create account</button>
+<button class="btn" onclick="cloudSignIn()">Sign in</button>
+<button class="btn" onclick="cloudSignOut()">Sign out</button>
+<button class="btn" onclick="syncNow()">Sync now</button>
+</div>
+<div id="cloudMessage" class="note">Not connected. Add your Project URL and publishable key, then save.</div>
+<p class="note">Use the same Supabase account on both devices. Sync requires internet. Do not enter a secret/service_role key here. Supabase free-tier limits and inactivity pausing may apply.</p>
+</div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+<div class="card"><h3>Export backup</h3><p class="muted">Download all trades and attached screenshots as a JSON backup.</p><button class="btn primary" onclick="exportBackup()">Export backup</button></div>
+<div class="card"><h3>Restore backup</h3><p class="muted">Import a previous backup. This replaces current journal data.</p><input id="restoreFile" type="file" accept="application/json"><button class="btn" onclick="importBackup()">Restore backup</button></div>
+<div class="card"><h3>Privacy & storage</h3><p class="muted">Trades are stored locally first. Cloud sync is optional and only sends data to your Supabase project when you sign in and sync.</p><button class="btn" onclick="storageInfo()">Check storage</button><div id="storageInfo" class="note"></div></div>
+</div>
+<div class="card section"><h3>Important notes</h3><ul class="muted"><li>Enter quantity as total units, not number of lots.</li><li>Net P&L = (Exit − Entry) × quantity − charges for Long, and (Entry − Exit) × quantity − charges for Short.</li><li>Keep a separate backup regularly. Browser data can be cleared by device cleanup or browser settings.</li><li>Cloud sync is optional. Sign in with the same account on both devices and tap Sync now. Keep regular JSON backups too.</li></ul></div>
+</section>
+<footer class="note" style="text-align:center;margin-top:28px">TradeJournal · Indian options performance journal · Educational tracking tool, not investment advice</footer>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const DB='tradejournal_local_v1', STORE='trades'; let db, allTrades=[], currentImages=[];
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?'-':'')+'₹'+Math.abs(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const fmtDate=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,2);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});if(!d.objectStoreNames.contains('tombstones'))d.createObjectStore('tombstones',{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function transact(mode,fn){return new Promise((resolve,reject)=>{let tx=db.transaction(STORE,mode),st=tx.objectStore(STORE);let result=fn(st);tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);});}
+async function getAll(){return new Promise((resolve,reject)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0)));r.onerror=()=>reject(r.error);});}
+async function refresh(){allTrades=await getAll();renderAll();}
+function pnl(t){const move=t.direction==='short'?Number(t.entry)-Number(t.exit):Number(t.exit)-Number(t.entry);return move*Number(t.qty)-Number(t.charges||0);}
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='reports')renderWeekly();if(page==='history')renderHistory();if(page==='analysis')renderAnalysis();if(page==='coach')renderCoach();if(page==='daily')loadDaily();}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2300);}
+
+function avg(a){return a.length?a.reduce((s,t)=>s+pnl(t),0)/a.length:0;}
+function winRate(a){const decided=a.filter(t=>pnl(t)!==0);return decided.length?decided.filter(t=>pnl(t)>0).length/decided.length*100:0;}
+function getScores(a=allTrades){
+ const n=a.length, followed=n?a.filter(t=>t.followed==='yes').length/n*100:0, planned=n?a.filter(t=>t.planned==='no').length/n*100:0;
+ const mistakes=n?a.filter(t=>t.mistake&&t.mistake!=='None').length/n*100:0;
+ const execution=n?a.filter(t=>t.execution==='Good').length/n*100:0;
+ const reviewed=n?a.filter(t=>t.execution&&t.execution!=='Not reviewed').length/n*100:0;
+ const discipline=Math.max(0,Math.min(100,followed*.55+(100-mistakes)*.30+(100-planned)*.15));
+ const execScore=reviewed?Math.min(100,execution*.7+followed*.3):followed;
+ const profits=a.filter(t=>pnl(t)>0).length, losses=a.filter(t=>pnl(t)<0).length;
+ const performance=n?Math.max(0,Math.min(100,50+(winRate(a)-50)*.65+(a.reduce((x,t)=>x+pnl(t),0)>=0?10:-10))):0;
+ return {performance:Math.round(performance),execution:Math.round(execScore),discipline:Math.round(discipline)};
+}
+function scoreHTML(scores){return [['Performance',scores.performance],['Execution',scores.execution],['Discipline',scores.discipline]].map(([k,v])=>`<div class="score-row"><span>${k}</span><div class="scoretrack"><span style="width:${v}%"></span></div><b>${v}</b></div>`).join('');}
+function renderCalendar(){const el=$('calendar');if(!el)return;let val=$('calendarMonth').value||new Date().toISOString().slice(0,7);$('calendarMonth').value=val;let [y,m]=val.split('-').map(Number),first=new Date(y,m-1,1),offset=(first.getDay()+6)%7,days=new Date(y,m,0).getDate();let out=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="calhead">${d}</div>`).join('');for(let i=0;i<offset;i++)out+='<div class="calday emptyday"></div>';for(let d=1;d<=days;d++){let ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,a=allTrades.filter(t=>t.date===ds),v=a.reduce((z,t)=>z+pnl(t),0),cl=!a.length?'':v>0?'win':v<0?'loss':'';out+=`<div class="calday ${cl}" onclick="openCalendarDate('${ds}')"><b>${d}</b>${a.length?`<span class="pnl ${v>=0?'positive':'negative'}">${money(v)}</span><span class="navhint">${a.length} trade(s)</span>`:''}</div>`;}el.innerHTML=`<div class="calendar">${out}</div>`;}
+function openCalendarDate(ds){$('searchTrades').value=ds;go('history');renderHistory();}
+function renderEquity(){let el=$('equityCurve');if(!el)return;let a=[...allTrades].sort((x,y)=>(x.date||'').localeCompare(y.date||'')||(x.entryTime||'').localeCompare(y.entryTime||''));if(!a.length){el.innerHTML='<div class="empty">Your cumulative curve will appear after you record trades.</div>';return;}let points=[],c=0;a.forEach((t,i)=>{c+=pnl(t);points.push({i,v:c});});let min=Math.min(0,...points.map(x=>x.v)),max=Math.max(1,...points.map(x=>x.v)),range=max-min||1,w=620,h=190,pad=14;let coords=points.map((p,i)=>`${pad+(i/(Math.max(1,points.length-1)))*(w-2*pad)},${h-pad-((p.v-min)/range)*(h-2*pad)}`);let path=coords.join(' '),last=points.at(-1).v;el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Cumulative net profit and loss chart"><line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#343d4b"/><polyline points="${path}" fill="none" stroke="${last>=0?'#43c995':'#f07882'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="${pad}" y="12" fill="#8c96a6" font-size="11">${money(max)}</text><text x="${pad}" y="${h-2}" fill="#8c96a6" font-size="11">${money(min)}</text></svg><div class="note">${a.length} closed trade(s) · cumulative net ${money(last)}</div>`;}
+function buildInsights(a){if(!a.length)return ['No trades recorded for this period yet. Add trades with an honest entry thesis and post-trade review to unlock useful feedback.'];let out=[];let mistakes=groupBy(a.filter(t=>t.mistake&&t.mistake!=='None'),'mistake');let top=Object.entries(mistakes).sort((x,y)=>y[1].length-x[1].length)[0];if(top)out.push(`Your most frequently tagged mistake is ${top[0]} (${top[1].length} trade(s), net ${money(top[1].reduce((s,t)=>s+pnl(t),0))}). Review these trades before changing your strategy.`);let early=a.filter(t=>/early|late entry|FOMO/i.test(t.mistake||''));if(early.length)out.push(`${early.length} trade(s) were tagged with early/late/FOMO entry behaviour. Compare their entry confirmation notes with your cleaner executions.`);let planned=a.filter(t=>t.planned==='no');if(planned.length)out.push(`${planned.length} trade(s) were marked unplanned. Their combined net P&L is ${money(planned.reduce((s,t)=>s+pnl(t),0))}. Consider a pre-entry checklist.`);let groups=Object.entries(groupBy(a,'strategy')).filter(([k,v])=>k!=='Not specified'&&v.length>=3).map(([k,v])=>({k,v,wr:winRate(v),net:v.reduce((s,t)=>s+pnl(t),0)})).sort((x,y)=>y.net-x.net);if(groups.length)out.push(`Among setups with at least 3 trades, ${groups[0].k} currently leads by net P&L (${money(groups[0].net)}, ${groups[0].wr.toFixed(0)}% wins). Treat this as an observed sample, not proof of future edge.`);let noReason=a.filter(t=>!t.reason||t.reason.trim().length<8);if(noReason.length)out.push(`${noReason.length} trade(s) have no meaningful entry thesis recorded. Better notes will make future analysis more reliable.`);if(!out.length)out.push('No strong repeated pattern is visible yet. Keep recording the thesis, confirmation, execution and lesson for every trade.');return out;}
+function coachAnswer(q){let a=allTrades,lower=q.toLowerCase();if(!a.length)return 'I do not have any saved trades yet. Record a few trades with entry reasons, setups and post-trade reflections, then ask me again.';let total=a.reduce((s,t)=>s+pnl(t),0),wins=a.filter(t=>pnl(t)>0),loss=a.filter(t=>pnl(t)<0),by=Object.entries(groupBy(a,'strategy')).map(([k,v])=>({k,v,net:v.reduce((s,t)=>s+pnl(t),0),wr:winRate(v)})).sort((x,y)=>y.net-x.net);let mistakes=Object.entries(groupBy(a.filter(t=>t.mistake&&t.mistake!=='None'),'mistake')).map(([k,v])=>({k,v,net:v.reduce((s,t)=>s+pnl(t),0)})).sort((x,y)=>x.net-y.net);let lines=[];if(/\bce\b|\bpe\b|option side/.test(lower)){['CE','PE'].forEach(side=>{let v=a.filter(t=>t.optionType===side);lines.push(`${side}: ${v.length} trades · ${winRate(v).toFixed(1)}% win rate · ${money(v.reduce((s,t)=>s+pnl(t),0))} net.`);});}else if(/mistake|wrong|cost|loss/.test(lower)&&mistakes.length){lines.push('Mistakes ranked by net P&L (worst first):');mistakes.forEach(x=>lines.push(`${x.k}: ${x.v.length} trades · ${money(x.net)} net.`));}else if(/setup|strategy|best/.test(lower)){lines.push('Strategy results (all available samples):');by.forEach(x=>lines.push(`${x.k}: ${x.v.length} trades · ${x.wr.toFixed(1)}% wins · ${money(x.net)} net.`));}else if(/discipline|plan|follow/.test(lower)){let yes=a.filter(t=>t.followed==='yes').length,part=a.filter(t=>t.followed==='partial').length,unplanned=a.filter(t=>t.planned==='no').length;lines.push(`Followed plan: ${yes}/${a.length}. Partially followed: ${part}. Marked unplanned: ${unplanned}.`);lines.push(...buildInsights(a));}else if(/month|week|performance|analyse|analyze|summary|improv/.test(lower)){lines.push(`${a.length} trades · ${wins.length} wins · ${loss.length} losses · ${winRate(a).toFixed(1)}% win rate · ${money(total)} net.`);lines.push(...buildInsights(a));}else{lines.push(`${a.length} saved trades · ${money(total)} total net P&L · ${winRate(a).toFixed(1)}% win rate.`);lines.push(...buildInsights(a));lines.push('Try asking about your best setups, repeated mistakes, CE vs PE, or discipline.');}lines.push('These observations describe recorded journal data only. They do not establish causation or predict future results.');return lines.join('\n');}
+function addChat(role,msg){let el=$('chatlog'),d=document.createElement('div');d.className='chatmsg '+role;d.textContent=msg;el.appendChild(d);el.scrollTop=el.scrollHeight;}
+function askPreset(q){$('coachQuestion').value=q;$('coachForm').requestSubmit();}
+$('coachForm')?.addEventListener('submit',e=>{e.preventDefault();let q=$('coachQuestion').value.trim();if(!q)return;addChat('user',q);addChat('bot',coachAnswer(q));$('coachQuestion').value='';});
+function renderCoach(){let insights=buildInsights(allTrades);$('coachInsights').innerHTML=insights.map(x=>`<div class="insight"><p>${esc(x)}</p></div>`).join('');$('coachScores').innerHTML=scoreHTML(getScores());let lessons=allTrades.flatMap(t=>[t.nextTime,t.lesson]).filter(x=>x&&x.trim().length>3);let unique=[...new Set(lessons)].slice(0,30);$('knowledgeBase').innerHTML=unique.length?unique.map((x,i)=>`<div class="insight"><h3>Lesson ${i+1}</h3><p>${esc(x)}</p></div>`).join(''):'<div class="empty">Your saved lessons will appear here.</div>';}
+function printReport(){window.print();}
+
+
+function dailyKey(){return 'tj_daily_'+$('dailyDate').value;}
+function loadDaily(){if(!$('dailyDate').value)$('dailyDate').value=new Date().toISOString().slice(0,10);let d={};try{d=JSON.parse(localStorage.getItem(dailyKey())||'{}')}catch(e){};[['dailyBias','bias'],['dailyCondition','condition'],['dailyPlan','plan'],['dailyGood','good'],['dailyBad','bad'],['dailyLesson','lesson'],['dailyTomorrow','tomorrow'],['dFollow','follow'],['dNoRevenge','noRevenge'],['dNoOvertrade','noOvertrade'],['dStop','stop'],['dConfirm','confirm'],['dNoFomo','noFomo']].forEach(([id,k])=>{if($(id).type==='checkbox')$(id).checked=!!d[k];else $(id).value=d[k]||$(id).value;});$('dailySaved').textContent=d.savedAt?'Saved '+new Date(d.savedAt).toLocaleString('en-IN'):'';}
+$('dailyDate')?.addEventListener('change',loadDaily);
+$('dailyForm')?.addEventListener('submit',e=>{e.preventDefault();let d={};[['dailyBias','bias'],['dailyCondition','condition'],['dailyPlan','plan'],['dailyGood','good'],['dailyBad','bad'],['dailyLesson','lesson'],['dailyTomorrow','tomorrow'],['dFollow','follow'],['dNoRevenge','noRevenge'],['dNoOvertrade','noOvertrade'],['dStop','stop'],['dConfirm','confirm'],['dNoFomo','noFomo']].forEach(([id,k])=>d[k]=$(id).type==='checkbox'?$(id).checked:$(id).value);d.savedAt=new Date().toISOString();localStorage.setItem(dailyKey(),JSON.stringify(d));$('dailySaved').textContent='Saved just now';toast('Daily reflection saved on this device');});
+function renderWinLoss(){let el=$('winLossDonut');if(!el)return;let w=allTrades.filter(t=>pnl(t)>0).length,l=allTrades.filter(t=>pnl(t)<0).length,b=allTrades.filter(t=>pnl(t)===0).length,total=w+l+b;if(!total){el.innerHTML='<div class="empty">Add trades to see your win/loss distribution.</div>';return;}let wp=w/total*100,lp=l/total*100;el.innerHTML=`<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px 0"><div style="width:112px;height:112px;border-radius:50%;background:conic-gradient(#43c995 0 ${wp}%,#f07882 ${wp}% ${wp+lp}%,#596273 ${wp+lp}% 100%);display:grid;place-items:center"><div style="width:72px;height:72px;border-radius:50%;background:#111720;display:grid;place-items:center;font-weight:800">${total}</div></div><div style="font-size:12px;line-height:2"><div><span class="positive">● Wins ${w} (${wp.toFixed(0)}%)</span></div><div><span class="negative">● Losses ${l} (${lp.toFixed(0)}%)</span></div><div class="muted">● Break-even ${b}</div></div></div>`;}
+
+function renderAll(){renderDashboard();renderHistory();renderCalendar();renderEquity();renderAnalysis();renderWinLoss();renderCoach();}
+function renderDashboard(){
+ const today=new Date().toISOString().slice(0,10),month=today.slice(0,7),monday=new Date();monday.setDate(monday.getDate()-((monday.getDay()+6)%7));const weekStart=monday.toISOString().slice(0,10);
+ const tday=allTrades.filter(t=>t.date===today),tm=allTrades.filter(t=>t.date?.startsWith(month)),tw=allTrades.filter(t=>t.date>=weekStart&&t.date<=today);
+ const sum=a=>a.reduce((s,t)=>s+pnl(t),0),wins=allTrades.filter(t=>pnl(t)>0),losses=allTrades.filter(t=>pnl(t)<0),wr=winRate(allTrades);
+ $('dateLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const byDay=Object.entries(groupBy(allTrades,'date')).map(([date,a])=>({date,net:sum(a)})).sort((a,b)=>b.net-a.net),best=byDay[0],worst=byDay[byDay.length-1];
+ const metrics=[['WIN RATE',wr.toFixed(1)+'%',wr>=50?'positive':''],['NET P&L',money(sum(allTrades)),sum(allTrades)>=0?'positive':'negative'],['BEST DAY',best?money(best.net):'—','positive'],['WORST DAY',worst?money(worst.net):'—','negative'],['TOTAL TRADES',allTrades.length,''],['THIS WEEK',money(sum(tw)),sum(tw)>=0?'positive':'negative'],['THIS MONTH',money(sum(tm)),sum(tm)>=0?'positive':'negative'],['BROKERAGE & CHARGES',money(allTrades.reduce((s,t)=>s+Number(t.charges||0),0)),'']];
+ $('metrics').innerHTML=metrics.map(([l,v,c])=>`<div class="kpi"><div class="label">${l}</div><div class="value ${c}">${v}</div></div>`).join('');
+ $('recent').innerHTML=allTrades.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Instrument</th><th>Setup</th><th>Net P&L</th></tr></thead><tbody>${allTrades.slice(0,6).map(t=>`<tr><td>${fmtDate(t.date)}</td><td>${esc(t.instrument)} ${esc(t.optionType)}</td><td>${esc(t.setup||t.strategy||'—')}</td><td class="${pnl(t)>=0?'positive':'negative'}">${money(pnl(t))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Your first trade will appear here.</div>';
+ const followed=allTrades.filter(t=>t.followed==='yes').length,mistakes=allTrades.filter(t=>t.mistake&&t.mistake!=='None').length;
+ $('discipline').innerHTML=`<div class="barrow"><span>Plan followed</span><div class="bar"><span style="width:${allTrades.length?followed/allTrades.length*100:0}%"></span></div><b>${allTrades.length?(followed/allTrades.length*100).toFixed(0):0}%</b></div><div class="barrow"><span>Tagged mistakes</span><div class="bar"><span style="width:${allTrades.length?mistakes/allTrades.length*100:0}%;background:var(--amber)"></span></div><b>${mistakes}</b></div><p class="note">Based on self-reported journal fields.</p>`;
+ $('scorecard').innerHTML=scoreHTML(getScores());
+ const days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let ds=d.toISOString().slice(0,10);days.push({d,ds,v:sum(allTrades.filter(t=>t.date===ds))});}let max=Math.max(1,...days.map(x=>Math.abs(x.v)));
+ $('dailyChart').innerHTML=days.map(x=>`<div class="barrow"><span>${x.d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})}</span><div class="bar"><span style="width:${Math.abs(x.v)/max*100}%;background:${x.v>=0?'linear-gradient(90deg,#258c6a,#35d39a)':'linear-gradient(90deg,#a43f50,#ff6b78)'}"></span></div><b class="${x.v>=0?'positive':'negative'}">${money(x.v)}</b></div>`).join('');
+ if(!$('calendarMonth').value)$('calendarMonth').value=today.slice(0,7);
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderHistory(){let q=($('searchTrades')?.value||'').toLowerCase();let arr=allTrades.filter(t=>[t.date,t.instrument,t.strategy,t.setup,t.mistake,t.reason,t.optionType].join(' ').toLowerCase().includes(q));$('tradeRows').innerHTML=arr.map(t=>`<tr><td>${fmtDate(t.date)}</td><td>${esc(t.instrument)}</td><td>${esc(t.optionType)}</td><td>${esc(t.strategy||'—')}</td><td>${t.qty}</td><td class="${pnl(t)>=0?'positive':'negative'}">${money(pnl(t))}</td><td>${esc(t.followed)}</td><td><button class="smallbtn" onclick="editTrade('${t.id}')">Edit</button> <button class="smallbtn" onclick="deleteTrade('${t.id}')">Delete</button> ${t.images?.length?`<button class="smallbtn" onclick="viewImages('${t.id}')">Images (${t.images.length})</button>`:''}</td></tr>`).join('');$('historyEmpty').classList.toggle('hidden',arr.length>0);}
+$('searchTrades').addEventListener('input',renderHistory);
+const fields=['date','instrument','optionType','direction','strike','expiry','qty','entry','exit','charges','sl','target','strategy','bias','entryTime','exitTime','exitReason','emotion','followed','mistake','setup','marketCondition','confirmation','invalidation','confidence','planned','execution','reason','wentRight','wentWrong','nextTime','lesson'];
+function resetForm(){ $('tradeForm').reset();$('tradeId').value='';$('date').value=new Date().toISOString().slice(0,10);$('charges').value=0;currentImages=[];$('existingImages').textContent='';$('formTitle').textContent='Record a trade';}
+$('tradeForm').addEventListener('submit',async e=>{e.preventDefault();let id=$('tradeId').value||crypto.randomUUID();let old=allTrades.find(t=>t.id===id);let t={id,created:old?.created||Date.now(),updatedAt:new Date().toISOString()};fields.forEach(k=>t[k]=$(k).value);['strike','qty','entry','exit','charges','sl','target'].forEach(k=>t[k]=Number(t[k]||0));t.images=[...(old?.images||[]),...currentImages];await transact('readwrite',st=>st.put(t));await clearTombstone(id);await refresh();resetForm();go('history');toast('Trade saved on this device');});
+$('screenshots').addEventListener('change',async e=>{currentImages=[];for(const f of e.target.files){if(!f.type.startsWith('image/'))continue;if(f.size>8*1024*1024){toast('Skipped image over 8 MB');continue;}currentImages.push({name:f.name,type:f.type,data:await readData(f)});} $('existingImages').textContent=currentImages.length?`${currentImages.length} new image(s) ready to save`:'';});
+function readData(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});}
+async function editTrade(id){let t=allTrades.find(x=>x.id===id);if(!t)return;fields.forEach(k=>$(k).value=t[k]??'');$('tradeId').value=id;$('formTitle').textContent='Edit trade';$('existingImages').textContent=`${t.images?.length||0} existing screenshot(s) · new uploads will be added`;currentImages=[];go('add');}
+async function deleteTrade(id){if(!confirm('Delete this trade and its attached screenshots?'))return;await transact('readwrite',st=>st.delete(id));await putTombstone(id);await refresh();toast('Trade deleted locally; sync to apply on other devices');}
+function viewImages(id){let t=allTrades.find(x=>x.id===id);if(!t?.images?.length)return;let w=window.open();if(!w){toast('Allow pop-ups to view screenshots');return;}w.document.write('<title>Trade screenshots</title><body style="background:#111;color:white;font:16px sans-serif">');t.images.forEach(im=>w.document.write(`<p>${esc(im.name)}</p><img style="max-width:95%;height:auto;margin-bottom:20px" src="${im.data}">`));w.document.write('</body>');}
+function groupBy(arr,key){return arr.reduce((o,t)=>{let k=t[key]||'Not specified';(o[k]??=[]).push(t);return o;},{});}
+function renderAnalysis(){
+ let sg=groupBy(allTrades,'strategy'), rows=Object.entries(sg).map(([k,a])=>({k,a,v:a.reduce((s,t)=>s+pnl(t),0),wr:a.filter(t=>pnl(t)>0).length/a.length*100})).sort((a,b)=>b.v-a.v);
+ $('strategyStats').innerHTML=rows.length?rows.map(x=>`<div class="barrow"><span>${esc(x.k)}</span><div class="bar"><span style="width:${x.wr}%"></span></div><b class="${x.v>=0?'positive':'negative'}">${money(x.v)} · ${x.wr.toFixed(0)}%</b></div>`).join(''):'<div class="empty">Add trades with a strategy to compare setups.</div>';
+ let mg=allTrades.filter(t=>t.mistake&&t.mistake!=='None').reduce((o,t)=>{o[t.mistake]=(o[t.mistake]||0)+pnl(t);return o;},{});
+ $('mistakeStats').innerHTML=Object.keys(mg).length?Object.entries(mg).sort((a,b)=>a[1]-b[1]).map(([k,v])=>`<div class="barrow"><span>${esc(k)}</span><div class="bar"><span style="width:${Math.min(100,Math.abs(v)/(Math.max(1,...Object.values(mg).map(Math.abs)))*100)}%;background:var(--amber)"></span></div><b class="${v>=0?'positive':'negative'}">${money(v)}</b></div>`).join(''):'<div class="empty">No mistakes tagged. Be honest when reviewing trades.</div>';
+ let em=groupBy(allTrades,'emotion');$('psychStats').innerHTML=Object.entries(em).map(([k,a])=>`<span class="tag">${esc(k)}: ${a.length} trade(s), ${money(a.reduce((s,t)=>s+pnl(t),0))}</span>`).join(' ')||'<div class="empty">Psychology insights appear after you record trades.</div>';
+ let ins=groupBy(allTrades,'instrument'), side=Object.entries(ins).map(([k,a])=>`${esc(k)}: ${a.length} trade(s) · ${winRate(a).toFixed(0)}% wins · ${money(a.reduce((s,t)=>s+pnl(t),0))}`).join('<br>');$('instrumentStats').innerHTML=side||'<div class="empty">Instrument analytics appear after you record trades.</div>';
+}
+function weekBounds(date){let d=new Date(date+'T12:00:00');let day=(d.getDay()+6)%7;let s=new Date(d);s.setDate(d.getDate()-day);let e=new Date(s);e.setDate(s.getDate()+6);return [s.toISOString().slice(0,10),e.toISOString().slice(0,10)];}
+function renderWeekly(){
+ let date=$('weekPicker').value||new Date().toISOString().slice(0,10);$('weekPicker').value=date;let [s,e]=weekBounds(date),a=allTrades.filter(t=>t.date>=s&&t.date<=e),net=a.reduce((x,t)=>x+pnl(t),0),wins=a.filter(t=>pnl(t)>0),losses=a.filter(t=>pnl(t)<0),flat=a.filter(t=>pnl(t)===0),sum=x=>x.reduce((z,t)=>z+pnl(t),0),wr=winRate(a),follow=a.filter(t=>t.followed==='yes').length,charges=a.reduce((x,t)=>x+Number(t.charges||0),0),best=[...a].sort((x,y)=>pnl(y)-pnl(x))[0],worst=[...a].sort((x,y)=>pnl(x)-pnl(y))[0];
+ let strategies=Object.entries(groupBy(a,'strategy')).map(([k,v])=>({k,v,net:sum(v),wr:winRate(v)})).sort((x,y)=>y.net-x.net);
+ let mistakes=Object.entries(groupBy(a.filter(t=>t.mistake&&t.mistake!=='None'),'mistake')).map(([k,v])=>({k,v,net:sum(v)})).sort((x,y)=>x.net-y.net);
+ let thesis=Object.entries(groupBy(a.filter(t=>t.setup&&t.setup!=='Not specified'),'setup')).map(([k,v])=>({k,v,net:sum(v),wr:winRate(v)})).sort((x,y)=>y.net-x.net);
+ let avgWin=wins.length?sum(wins)/wins.length:0,avgLoss=losses.length?sum(losses)/losses.length:0,gross=a.reduce((x,t)=>x+(t.direction==='short'?(Number(t.entry)-Number(t.exit)):(Number(t.exit)-Number(t.entry)))*Number(t.qty),0),profitFactor=losses.length?sum(wins)/Math.abs(sum(losses)):wins.length?'∞':'—';
+ let insights=buildInsights(a),scores=getScores(a),prevStart=new Date(s+'T12:00:00');prevStart.setDate(prevStart.getDate()-7);let ps=prevStart.toISOString().slice(0,10),pe=new Date(e+'T12:00:00');pe.setDate(pe.getDate()-7);let prev=allTrades.filter(t=>t.date>=ps&&t.date<=pe.toISOString().slice(0,10)),prevNet=sum(prev),prevWR=winRate(prev);
+ $('weekTitle').textContent=`Weekly report · ${fmtDate(s)} – ${fmtDate(e)}`;
+ $('weeklyVisual').innerHTML=`<div class="report-grid">${[['Net P&L',money(net),net>=0?'positive':'negative'],['Win rate',wr.toFixed(1)+'%',''],['Trades',a.length,''],['Profit factor',profitFactor,''],['Gross P&L',money(gross),gross>=0?'positive':'negative'],['Charges',money(charges),''],['Average winner',money(avgWin),'positive'],['Average loser',money(avgLoss),'negative']].map(([k,v,c])=>`<div class="report-kpi"><small>${k}</small><b class="${c}">${v}</b></div>`).join('')}</div><div class="insight"><h3>Week-over-week comparison</h3><p>Previous week: ${prev.length} trades · ${money(prevNet)} net · ${prevWR.toFixed(1)}% win rate. Current week: ${a.length} trades · ${money(net)} net · ${wr.toFixed(1)}% win rate. Net P&L change: ${money(net-prevNet)}.</p></div><div class="two"><div class="insight"><h3>Weekly outcome</h3><p>${wins.length} wins · ${losses.length} losses · ${flat.length} breakeven. Best: ${best?esc(best.instrument+' '+best.optionType)+' '+money(pnl(best)):'—'}. Worst: ${worst?esc(worst.instrument+' '+worst.optionType)+' '+money(pnl(worst)):'—'}.</p></div><div class="insight"><h3>Execution & discipline</h3><p>Followed plan: ${a.length?(follow/a.length*100).toFixed(0):0}% · Marked unplanned: ${a.filter(t=>t.planned==='no').length} · Tagged mistakes: ${a.filter(t=>t.mistake&&t.mistake!=='None').length}.</p>${scoreHTML(scores)}</div></div>`;
+ let lines=`WEEKLY TRADING REVIEW
+${fmtDate(s)} – ${fmtDate(e)}
+
+PERFORMANCE
+Trades: ${a.length} | Wins: ${wins.length} | Losses: ${losses.length} | Break-even: ${flat.length}
+Win rate: ${wr.toFixed(1)}%
+Gross P&L: ${money(gross)}
+Charges: ${money(charges)}
+Net P&L: ${money(net)}
+Average winner: ${money(avgWin)}
+Average loser: ${money(avgLoss)}
+Profit factor: ${profitFactor}
+
+BEST / WORST TRADE
+Best: ${best?best.instrument+' '+best.optionType+' '+money(pnl(best)):'No trades'}
+Worst: ${worst?worst.instrument+' '+worst.optionType+' '+money(pnl(worst)):'No trades'}
+
+SETUP ANALYSIS
+${thesis.map(x=>`${x.k}: ${x.v.length} trade(s), ${x.wr.toFixed(1)}% wins, ${money(x.net)} net`).join('\n')||'No structured setup tags recorded.'}
+
+STRATEGY ANALYSIS
+${strategies.map(x=>`${x.k}: ${x.v.length} trade(s), ${x.wr.toFixed(1)}% wins, ${money(x.net)} net`).join('\n')||'No strategy data recorded.'}
+
+MISTAKES
+${mistakes.map(x=>`${x.k}: ${x.v.length} trade(s), ${money(x.net)} net`).join('\n')||'No mistakes tagged.'}
+
+AI COACH OBSERVATIONS (RULE-BASED, FROM JOURNAL DATA)
+${insights.map((x,i)=>`${i+1}. ${x}`).join('\n')}
+
+WHAT TO LEARN
+Review each losing trade's entry thesis against its confirmation and invalidation condition. Separate good decisions with losing outcomes from poor decisions with profitable outcomes. Missing notes are not inferred.
+
+NEXT WEEK ACTION PLAN
+1. Before entry, write the setup and exact confirmation required.
+2. Avoid any trade marked unplanned unless it meets a written rule.
+3. Complete the post-trade reflection and record one specific lesson.
+
+SCORES
+Performance: ${scores.performance}/100 | Execution: ${scores.execution}/100 | Discipline: ${scores.discipline}/100
+
+This report describes recorded journal data. It is not a prediction or a trading recommendation.`;
+ $('weeklyReport').textContent=lines;window.currentReport=lines;
+}
+$('weekPicker').addEventListener('change',renderWeekly);
+function copyReport(){if(!window.currentReport)return;navigator.clipboard?.writeText(window.currentReport).then(()=>toast('Report copied')).catch(()=>toast('Clipboard not available'));}
+function exportBackup(){let blob=new Blob([JSON.stringify({app:'TradeJournal',version:1,exportedAt:new Date().toISOString(),trades:allTrades},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tradejournal-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);}
+async function importBackup(){let f=$('restoreFile').files[0];if(!f){toast('Choose a backup file first');return;}if(!confirm('This replaces all trades currently stored on this device. Continue?'))return;try{let j=JSON.parse(await f.text());if(!Array.isArray(j.trades))throw Error('Invalid backup');await new Promise((resolve,reject)=>{let tx=db.transaction(STORE,'readwrite'),st=tx.objectStore(STORE);st.clear();j.trades.forEach(t=>st.put(t));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});await refresh();toast('Backup restored');}catch(e){alert('Could not restore: '+e.message);}}
+async function storageInfo(){let count=allTrades.length,bytes=new Blob([JSON.stringify(allTrades)]).size;$('storageInfo').textContent=`${count} trades · Approx. ${(bytes/1024).toFixed(1)} KB of journal data`;}
+
+// Optional Supabase sync. Local IndexedDB remains the offline-first source.
+let sbClient=null;
+const CLOUD_URL_KEY='tj_supabase_url', CLOUD_PUB_KEY='tj_supabase_publishable';
+function cloudMsg(s){const el=$('cloudMessage');if(el)el.textContent=s;}
+function setSyncStatus(s){const el=$('syncStatus');if(el)el.textContent=s;}
+function loadCloudSettings(){ $('supabaseUrl').value=localStorage.getItem(CLOUD_URL_KEY)||''; $('supabaseKey').value=localStorage.getItem(CLOUD_PUB_KEY)||''; initSupabase(); }
+function initSupabase(){
+ const url=localStorage.getItem(CLOUD_URL_KEY), key=localStorage.getItem(CLOUD_PUB_KEY);
+ if(!url||!key||!window.supabase){sbClient=null;return null;}
+ try{sbClient=window.supabase.createClient(url,key);return sbClient;}catch(e){sbClient=null;cloudMsg('Could not initialise Supabase: '+e.message);return null;}
+}
+function saveCloudSettings(){
+ const url=$('supabaseUrl').value.trim(), key=$('supabaseKey').value.trim();
+ if(!/^https:\/\/[a-zA-Z0-9.-]+$/.test(url)||!key.startsWith('sb_publishable_')){cloudMsg('Check the Project URL and sb_publishable_ key.');return;}
+ localStorage.setItem(CLOUD_URL_KEY,url);localStorage.setItem(CLOUD_PUB_KEY,key);initSupabase();
+ cloudMsg('Connection details saved on this device. Create an account or sign in next.');setSyncStatus('● CLOUD READY');
+}
+async function cloudSignUp(){
+ if(!sbClient){cloudMsg('Save your Project URL and publishable key first.');return;}
+ const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+ if(!email||password.length<8){cloudMsg('Enter your email and a password of at least 8 characters.');return;}
+ const {error}=await sbClient.auth.signUp({email,password});
+ cloudMsg(error?'Sign-up error: '+error.message:'Account request sent. Check your email if confirmation is enabled, then sign in.');
+}
+async function cloudSignIn(){
+ if(!sbClient){cloudMsg('Save your Project URL and publishable key first.');return;}
+ const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+ const {data,error}=await sbClient.auth.signInWithPassword({email,password});
+ if(error){cloudMsg('Sign-in error: '+error.message);return;}
+ cloudMsg('Signed in as '+data.user.email+'. You can now sync.');setSyncStatus('● SIGNED IN');
+}
+async function cloudSignOut(){
+ if(!sbClient){cloudMsg('No Supabase connection configured.');return;}
+ const {error}=await sbClient.auth.signOut();cloudMsg(error?'Sign-out error: '+error.message:'Signed out. Local trades remain on this device.');setSyncStatus('● LOCAL MODE');
+}
+async function getTombstones(){
+ return new Promise((resolve,reject)=>{let r=db.transaction('tombstones').objectStore('tombstones').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});
+}
+async function putTombstone(id){
+ return new Promise((resolve,reject)=>{let tx=db.transaction('tombstones','readwrite');tx.objectStore('tombstones').put({id,deletedAt:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+}
+async function clearTombstone(id){
+ return new Promise((resolve,reject)=>{let tx=db.transaction('tombstones','readwrite');tx.objectStore('tombstones').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+}
+async function syncNow(){
+ if(!sbClient){cloudMsg('Save your Project URL and publishable key first.');return;}
+ const {data:{user},error:authErr}=await sbClient.auth.getUser();
+ if(authErr||!user){cloudMsg('Please sign in before syncing.');return;}
+ try{
+  cloudMsg('Syncing… please keep this page open.');
+  const {data:remote,error}=await sbClient.from('journal_trades').select('trade_id,trade_data,updated_at').eq('user_id',user.id);
+  if(error)throw error;
+  const remoteMap=new Map((remote||[]).map(r=>[r.trade_id,r]));
+  const tombs=await getTombstones();
+  const tombMap=new Map(tombs.map(t=>[t.id,t]));
+  const localMap=new Map(allTrades.map(t=>[t.id,t]));
+  const ids=new Set([...remoteMap.keys(),...localMap.keys(),...tombMap.keys()]);
+  const upserts=[];
+  for(const id of ids){
+   const l=localMap.get(id), r=remoteMap.get(id), tomb=tombMap.get(id);
+   const localTime=l?.updatedAt||new Date(l?.created||0).toISOString();
+   const deleteTime=tomb?.deletedAt;
+   if(tomb && (!l || deleteTime>=localTime) && (!r || deleteTime>=r.updated_at)){
+    upserts.push({user_id:user.id,trade_id:id,trade_data:{_deleted:true},updated_at:deleteTime});
+    if(l)await transact('readwrite',st=>st.delete(id));
+    continue;
+   }
+   if(l && (!r || new Date(localTime)>new Date(r.updated_at))){
+    upserts.push({user_id:user.id,trade_id:id,trade_data:l,updated_at:localTime});
+   }else if(r){
+    if(r.trade_data?._deleted){if(l)await transact('readwrite',st=>st.delete(id));}
+    else if(!l || new Date(r.updated_at)>new Date(localTime)){
+     const rt={...r.trade_data,updatedAt:r.updated_at};
+     await transact('readwrite',st=>st.put(rt));
+    }
+   }
+  }
+  if(upserts.length){
+   const {error:upErr}=await sbClient.from('journal_trades').upsert(upserts,{onConflict:'user_id,trade_id'});
+   if(upErr)throw upErr;
+  }
+  // Clear local tombstones after their delete markers are safely uploaded.
+  for(const t of tombs)await clearTombstone(t.id);
+  await refresh();
+  cloudMsg('Sync complete. '+allTrades.length+' trade(s) available on this device.');setSyncStatus('● SYNCED');
+ }catch(e){cloudMsg('Sync failed: '+(e.message||String(e)));setSyncStatus('● SYNC ERROR');}
+}
+
+async function init(){try{db=await openDB();resetForm();if($('dailyDate'))$('dailyDate').value=new Date().toISOString().slice(0,10);await refresh();loadCloudSettings();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){alert('Could not open local database in this browser. Try opening this app through a local web server or installed PWA.');}}
+init();
+</script>
+</body></html>

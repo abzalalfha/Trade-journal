@@ -1,1 +1,1 @@
-# Trade-journal
+# Tradinh-journal
