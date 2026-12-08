@@ -52,6 +52,27 @@ nav button.active{background:#1c1c22!important;color:#fff;box-shadow:inset 3px 0
 
 #mkChooser{position:fixed;inset:0;background:#0d0d0f;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}.mkbox{max-width:560px;text-align:center}.mkgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.mkgrid button{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 14px;color:var(--text);display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted)}.mkgrid button b{font-size:18px;color:var(--text)}.mkgrid button:hover{border-color:#6ea8ff;background:#1a1a20}@media(max-width:700px){.mkgrid{grid-template-columns:1fr}}
 nav button[data-page=capital]::before{content:"◈"}
+
+/* ===== Simplified app layout: 5 main tabs + centre add button + 3-dot menu ===== */
+.local{display:none!important}
+#menuBtn{font-size:22px;line-height:1;padding:4px 14px;border-radius:12px}
+#moreMenu{position:fixed;top:64px;right:14px;z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;min-width:230px;box-shadow:0 14px 40px #000b}
+#moreMenu button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:var(--text);padding:12px;border-radius:10px;text-align:left;font-size:14px}
+#moreMenu button:hover{background:#1f1f25}
+#moreMenu button::before{width:20px;text-align:center;opacity:.8}
+#moreMenu button[data-page=daily]::before{content:"✎"}#moreMenu button[data-page=coach]::before{content:"✦"}#moreMenu button[data-page=reports]::before{content:"▤"}#moreMenu button[data-page=progress]::before{content:"↗"}#moreMenu button[data-page=settings]::before{content:"⚙"}
+#moreMenu #mkBtn{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;margin-bottom:4px;color:#6ea8ff;font-weight:600}#moreMenu #mkBtn::before{content:"Market: ";width:auto;opacity:1;color:var(--muted);font-weight:400}
+#moreStats summary{cursor:pointer;font-weight:600;list-style:none;padding:2px 0}#moreStats summary::after{content:"▾";float:right;color:var(--muted)}#moreStats[open] summary::after{content:"▴"}
+#moreStats>div{margin-top:12px;display:grid;gap:12px}
+@media(max-width:700px){
+ nav{justify-content:space-around!important;overflow:visible!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important}
+ nav button{flex:1;min-width:0!important;font-size:10.5px!important}
+ nav button[data-page=add]{flex:none!important;width:58px;height:58px;border-radius:50%!important;margin-top:-26px;padding:0!important;font-size:0!important;background:#2f5fc4!important;color:#fff!important;box-shadow:0 8px 22px #2f5fc488!important;border:3px solid #0d0d0f!important;justify-content:center}
+ nav button[data-page=add]::before{content:"＋"!important;font-size:30px!important;width:auto!important;opacity:1!important}
+ .app{padding-bottom:100px!important}}
+@media(min-width:900px){nav button[data-page=add]{background:#2f5fc4!important;color:#fff!important;margin:4px 0}}
+@media(max-width:700px){#capStrip{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}#capStrip .metric{padding:12px 10px}#capStrip .value{font-size:15px!important}#capStrip .label{font-size:9px;letter-spacing:.03em}.day b{font-size:9.5px}.day{padding:4px 3px}}
+@media(max-width:700px){#toast{bottom:110px!important}}
 </style>
 </head>
 <body>
@@ -547,6 +568,27 @@ const _rcap=renderCapital;renderCapital=function(){_rcap();const r=ruleCalc(),g=
  $('capSug').innerHTML=`<table><thead><tr><th>${g.period==='week'?'Week of':'Day'}</th><th>Trades</th><th>Net P&L</th><th>Balance after</th><th>Suggested withdrawal</th><th>Stays in broker</th><th></th></tr></thead><tbody>${[...r.P].reverse().slice(0,20).map(p=>`<tr><td>${fmtDate(p.k)}</td><td>${p.n}</td><td class="${p.pnl>=0?'positive':'negative'}">${money(p.pnl)}</td><td>${money(p.after)}</td><td>${p.sug?money(p.sug):'—'}</td><td>${money(p.after-(p.done?p.done.amount:p.sug))}</td><td>${p.done?'✅ '+money(p.done.amount)+' withdrawn':p.sug?`<button class="smallbtn" onclick="markWd('${p.k}')">Mark withdrawn</button>`:p.pnl<0?'loss stays':''}</td></tr>`).join('')||'<tr><td colspan="7">No trades since your starting capital date.</td></tr>'}</tbody></table>`;};
 const _rcs=renderCapStrip;renderCapStrip=function(){_rcs();const r=ruleCalc();if(!r)return;const c=capCalc(),pe=r.pending.reduce((x,p)=>x+p.sug,0),low=c.net<r.g.floor;
  $('capStrip').insertAdjacentHTML('beforeend',[['Minimum balance',money(r.g.floor)+(low?' ⚠':' ✓'),low?'negative':'positive'],['Ready to withdraw',money(pe),pe?'positive':'']].map(([l,v,k])=>`<div class="card metric" style="cursor:pointer" onclick="go('capital')"><div class="label">${l}</div><div class="value ${k}" style="font-size:20px">${v}</div></div>`).join(''));};
+
+/* ===== Layout restructure ===== */
+(function(){
+ const nav=$('nav'),B=p=>nav.querySelector(`[data-page=${p}]`);
+ const menu=document.createElement('div');menu.id='moreMenu';menu.className='hidden';
+ menu.appendChild($('mkBtn'));['daily','coach','reports','progress','settings'].forEach(p=>menu.appendChild(B(p)));document.body.appendChild(menu);
+ const mb=document.createElement('button');mb.id='menuBtn';mb.className='smallbtn';mb.setAttribute('aria-label','More');mb.textContent='⋮';
+ const w=document.querySelector('.top > div:last-child');w.innerHTML='';w.appendChild(mb);
+ mb.onclick=e=>{e.stopPropagation();menu.classList.toggle('hidden')};
+ menu.addEventListener('click',e=>{if(e.target.closest('button'))menu.classList.add('hidden')});
+ document.addEventListener('click',e=>{if(!e.target.closest('#moreMenu'))menu.classList.add('hidden')});
+ [['dashboard','Home'],['history','Trades'],['add','Add trade'],['analysis','Analytics'],['capital','Capital']].forEach(([p,t])=>{const b=B(p);b.textContent=t;b.setAttribute('aria-label',t);nav.appendChild(b)});
+ /* dashboard: keep only the essentials, rest under "More stats" */
+ const d=$('dashboard'),recent=$('recent').closest('.two'),disc=$('discipline').closest('.card'),cal=$('calendar').closest('.card'),dly=$('dailyChart').closest('.card');
+ const more=document.createElement('details');more.id='moreStats';more.className='card section';more.innerHTML='<summary>More stats</summary><div></div>';
+ const mbody=more.querySelector('div');[$('extraStats'),disc,dly,$('wl')].forEach(e=>mbody.appendChild(e));
+ recent.className='section';d.insertBefore($('capStrip'),recent);d.insertBefore(cal,recent);d.appendChild(more);
+ const HIDE=['all-time net p&l','total trades','average winner','average loser','capital put in','return on capital','minimum balance'];
+ const trim=()=>document.querySelectorAll('#metrics .metric,#capStrip .metric').forEach(c=>{const l=(c.querySelector('.label')||{}).textContent||'';c.style.display=HIDE.includes(l.trim().toLowerCase())?'none':''});
+ new MutationObserver(trim).observe($('metrics'),{childList:true});new MutationObserver(trim).observe($('capStrip'),{childList:true});trim();
+})();
 
 init();
 </script>
