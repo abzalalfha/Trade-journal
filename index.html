@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta name="description" content="Private offline-first trading journal">
 <link rel="manifest" href="manifest.webmanifest">
@@ -89,6 +89,9 @@ nav button[data-page=capital]::before{content:"◈"}
 #pbEditor .card{width:100%;max-width:560px;border-radius:18px 18px 0 0;max-height:92vh;overflow:auto}
 @media(min-width:700px){#pbEditor{align-items:center;padding:20px}#pbEditor .card{border-radius:18px}}
 @media(min-width:900px){.pbfab{bottom:30px;right:34px}}
+html,body,button,a,nav,summary,label{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:16px!important;touch-action:manipulation}
+button,nav,.card,summary,.day{-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -644,6 +647,11 @@ $('pbEditor').addEventListener('click',e=>{if(e.target===$('pbEditor'))pbClose()
 const _rfPB=refresh;refresh=async function(){await _rfPB();await pbLoad();if(!$('playbook').classList.contains('hidden'))renderPlaybook();};
 const _goPB=go;go=function(p){_goPB(p);if(p==='playbook'){pbView=null;pbQ='';$('pbSearch').value='';renderPlaybook();pbLoad().then(renderPlaybook);}};
 (function(){const b=document.createElement('button');b.dataset.page='playbook';b.textContent='Playbook';b.setAttribute('aria-label','Playbook');b.onclick=()=>go('playbook');const m=$('moreMenu');m.insertBefore(b,m.children[1]);})();
+
+/* lock zoom: no double-tap or pinch zoom */
+['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
+let _lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-_lt<350&&!e.target.closest('input,textarea,select'))e.preventDefault();_lt=n;},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 
 init();
 </script>
