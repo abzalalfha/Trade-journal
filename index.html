@@ -73,6 +73,22 @@ nav button[data-page=capital]::before{content:"◈"}
 @media(min-width:900px){nav button[data-page=add]{background:#2f5fc4!important;color:#fff!important;margin:4px 0}}
 @media(max-width:700px){#capStrip{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}#capStrip .metric{padding:12px 10px}#capStrip .value{font-size:15px!important}#capStrip .label{font-size:9px;letter-spacing:.03em}.day b{font-size:9.5px}.day{padding:4px 3px}}
 @media(max-width:700px){#toast{bottom:110px!important}}
+
+/* ===== Playbook ===== */
+nav button[data-page=playbook]::before{content:"❖"}
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:6px}
+.pbcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 20px;color:var(--text);box-shadow:0 6px 20px #0005}
+.pbcard:hover{border-color:#6ea8ff}.pbname{font-size:19px;font-weight:700}.pbcard b{color:#6ea8ff;font-size:13px;margin-top:8px}
+.pbitem{padding:0;margin-top:10px}.pbitem summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:16px;font-weight:600}
+.pbitem summary::-webkit-details-marker{display:none}.pbitem summary>span:first-child{flex:1;min-width:0;word-break:break-word}
+.pbitem summary::after{content:"▾";color:var(--muted)}.pbitem[open] summary::after{content:"▴"}
+.pbdesc{padding:0 16px 6px;color:#cfcfd6;line-height:1.55;word-break:break-word;white-space:pre-wrap}.pbitem .actions{padding:8px 16px 16px}
+.pbfab{position:fixed;right:18px;bottom:96px;width:58px;height:58px;border-radius:50%;background:#2f5fc4;color:#fff;font-size:30px;line-height:1;border:0;box-shadow:0 8px 22px #2f5fc488;z-index:6}
+.smallbtn.on{background:#2f5fc4!important;border-color:#2f5fc4!important;color:#fff}.smallbtn:disabled{opacity:.35}
+#pbEditor{position:fixed;inset:0;background:#000b;z-index:25;display:flex;align-items:flex-end;justify-content:center}
+#pbEditor .card{width:100%;max-width:560px;border-radius:18px 18px 0 0;max-height:92vh;overflow:auto}
+@media(min-width:700px){#pbEditor{align-items:center;padding:20px}#pbEditor .card{border-radius:18px}}
+@media(min-width:900px){.pbfab{bottom:30px;right:34px}}
 </style>
 </head>
 <body>
@@ -154,6 +170,15 @@ nav button[data-page=capital]::before{content:"◈"}
 <div class="card section"><h3>Capital curve</h3><div id="capCurve"></div></div>
 <div class="card section"><h3>Add capital entry</h3><div class="formgrid"><div class="field"><label>Type</label><select id="cType"><option value="initial">Starting capital</option><option value="deposit">Deposit (money added)</option><option value="withdrawal">Withdrawal (money taken out)</option></select></div><div class="field"><label>Date</label><input id="cDate" type="date"></div><div class="field"><label>Amount</label><input id="cAmt" type="number" min="0" step="any" placeholder="amount"></div><div class="field"><label>Note (optional)</label><input id="cNote"></div></div><div class="actions"><button class="btn primary" onclick="addCap()">Add entry</button></div></div>
 <div class="card section tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Balance after</th><th>Note</th><th></th></tr></thead><tbody id="capRows"></tbody></table></div></section>
+<section id="playbook" class="page hidden"><div class="section-head"><h2 id="pbTitle">Playbook</h2><button class="smallbtn hidden" id="pbBack" onclick="pbOpenView(null)">← Back</button></div>
+<input id="pbSearch" type="search" placeholder="Search your playbook…" oninput="pbQ=this.value;renderPlaybook()" style="margin:6px 0 10px">
+<div id="pbHome" class="pbgrid"></div><div id="pbChips" class="actions hidden"></div><div id="pbList"></div>
+<button id="pbFab" class="pbfab hidden" onclick="pbNew()" aria-label="Add new entry">＋</button></section>
+<div id="pbEditor" class="hidden"><div class="card"><h3 id="pbEdTitle" style="margin:0 0 12px">New entry</h3>
+<div class="field"><label>Title</label><input id="pbT" maxlength="120" placeholder="Short title"></div>
+<div class="field" id="pbGWrap"><label>Category</label><select id="pbG"><option>A</option><option>A+</option><option>A++</option></select></div>
+<div class="field"><label>Description</label><textarea id="pbD" style="min-height:180px" placeholder="Write freely…"></textarea></div>
+<div class="actions"><button class="btn primary" onclick="pbSave()">Save</button><button class="btn" onclick="pbClose()">Cancel</button></div></div></div>
 <section id="settings" class="page hidden">
 <div class="section-head"><h2>Backup & settings</h2></div>
 <div class="card section">
@@ -191,7 +216,7 @@ const DB='tradejournal_local_v1', STORE='trades'; let db, allTrades=[], currentI
 const $=id=>document.getElementById(id);
 var MARKET=localStorage.getItem('tj_market')==='forex'?'forex':'options',ALLM=[];const money=n=>(n<0?'-':'')+(MARKET==='forex'?(localStorage.getItem('tj_ccy')||'$'):'₹')+Math.abs(n||0).toLocaleString(MARKET==='forex'?'en-US':'en-IN',{maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
-function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,2);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});if(!d.objectStoreNames.contains('tombstones'))d.createObjectStore('tombstones',{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,3);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});if(!d.objectStoreNames.contains('tombstones'))d.createObjectStore('tombstones',{keyPath:'id'});if(!d.objectStoreNames.contains('playbook'))d.createObjectStore('playbook',{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function transact(mode,fn){return new Promise((resolve,reject)=>{let tx=db.transaction(STORE,mode),st=tx.objectStore(STORE);let result=fn(st);tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);});}
 async function getAll(){return new Promise((resolve,reject)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0)));r.onerror=()=>reject(r.error);});}
 async function refresh(){allTrades=await getAll();renderAll();}
@@ -242,8 +267,8 @@ function renderWeekly(){let date=$('weekPicker').value||new Date().toISOString()
  $('weekTitle').textContent=`Weekly report · ${fmtDate(s)} – ${fmtDate(e)}`;$('weeklyReport').textContent=lines;window.currentReport=lines;}
 
 function copyReport(){if(!window.currentReport)return;navigator.clipboard?.writeText(window.currentReport).then(()=>toast('Report copied')).catch(()=>toast('Clipboard not available'));}
-function exportBackup(){let blob=new Blob([JSON.stringify({app:'TradeJournal',version:1,exportedAt:new Date().toISOString(),trades:ALLM,extras:{daily:LS("tj_daily",{}),lessons:LS("tj_lessons",[]),lots:LS("tj_lots",{}),rules:LS("tj_rules",""),cap:{options:LS("tj_cap_options",[]),forex:LS("tj_cap_forex",[])},capcfg:{options:LS("tj_capcfg_options",null),forex:LS("tj_capcfg_forex",null)}}},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tradejournal-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);}
-async function importBackup(){let f=$('restoreFile').files[0];if(!f){toast('Choose a backup file first');return;}if(!confirm('This replaces all trades currently stored on this device. Continue?'))return;try{let j=JSON.parse(await f.text());if(!Array.isArray(j.trades))throw Error('Invalid backup');await new Promise((resolve,reject)=>{let tx=db.transaction(STORE,'readwrite'),st=tx.objectStore(STORE);st.clear();j.trades.forEach(t=>st.put(t));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});if(j.extras)Object.entries({tj_daily:j.extras.daily,tj_lessons:j.extras.lessons,tj_lots:j.extras.lots,tj_rules:j.extras.rules,tj_cap_options:j.extras.cap&&j.extras.cap.options,tj_cap_forex:j.extras.cap&&j.extras.cap.forex,tj_capcfg_options:j.extras.capcfg&&j.extras.capcfg.options,tj_capcfg_forex:j.extras.capcfg&&j.extras.capcfg.forex}).forEach(([k,v])=>v!==undefined&&SV(k,v));await refresh();toast('Backup restored');}catch(e){alert('Could not restore: '+e.message);}}
+function exportBackup(){let blob=new Blob([JSON.stringify({app:'TradeJournal',version:1,exportedAt:new Date().toISOString(),trades:ALLM,extras:{daily:LS("tj_daily",{}),lessons:LS("tj_lessons",[]),lots:LS("tj_lots",{}),rules:LS("tj_rules",""),cap:{options:LS("tj_cap_options",[]),forex:LS("tj_cap_forex",[])},capcfg:{options:LS("tj_capcfg_options",null),forex:LS("tj_capcfg_forex",null)},playbook:PB}},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tradejournal-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);}
+async function importBackup(){let f=$('restoreFile').files[0];if(!f){toast('Choose a backup file first');return;}if(!confirm('This replaces all trades currently stored on this device. Continue?'))return;try{let j=JSON.parse(await f.text());if(!Array.isArray(j.trades))throw Error('Invalid backup');await new Promise((resolve,reject)=>{let tx=db.transaction(STORE,'readwrite'),st=tx.objectStore(STORE);st.clear();j.trades.forEach(t=>st.put(t));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});if(j.extras&&Array.isArray(j.extras.playbook))for(const x of j.extras.playbook)await pbPut(x);if(j.extras)Object.entries({tj_daily:j.extras.daily,tj_lessons:j.extras.lessons,tj_lots:j.extras.lots,tj_rules:j.extras.rules,tj_cap_options:j.extras.cap&&j.extras.cap.options,tj_cap_forex:j.extras.cap&&j.extras.cap.forex,tj_capcfg_options:j.extras.capcfg&&j.extras.capcfg.options,tj_capcfg_forex:j.extras.capcfg&&j.extras.capcfg.forex}).forEach(([k,v])=>v!==undefined&&SV(k,v));await refresh();toast('Backup restored');}catch(e){alert('Could not restore: '+e.message);}}
 async function storageInfo(){let count=allTrades.length,bytes=new Blob([JSON.stringify(allTrades)]).size;$('storageInfo').textContent=`${count} trades · Approx. ${(bytes/1024).toFixed(1)} KB of journal data`;}
 
 // Optional Supabase sync. Local IndexedDB remains the offline-first source.
@@ -589,6 +614,36 @@ const _rcs=renderCapStrip;renderCapStrip=function(){_rcs();const r=ruleCalc();if
  const trim=()=>document.querySelectorAll('#metrics .metric,#capStrip .metric').forEach(c=>{const l=(c.querySelector('.label')||{}).textContent||'';c.style.display=HIDE.includes(l.trim().toLowerCase())?'none':''});
  new MutationObserver(trim).observe($('metrics'),{childList:true});new MutationObserver(trim).observe($('capStrip'),{childList:true});trim();
 })();
+
+/* ===== Playbook: Setups / Rules / Mistakes (own IndexedDB store 'playbook') ===== */
+var PB=[];let pbView=null,pbFilter='All',pbQ='',pbOpen=new Set(),pbEdit=null;
+const PBK={setups:{t:'Setups',s:'Your A, A+ and A++ trade setups',n:'setup'},rules:{t:'Rules',s:'Your personal trading rules',n:'rule'},mistakes:{t:'Mistakes',s:'Mistakes to learn from',n:'mistake'}};
+const pbTx=(m,f)=>new Promise((res,rej)=>{const tx=db.transaction('playbook',m),r=f(tx.objectStore('playbook'));tx.oncomplete=()=>res(r?r.result:undefined);tx.onerror=()=>rej(tx.error)});
+const pbLoad=async()=>{try{PB=(await pbTx('readonly',s=>s.getAll()))||[]}catch{PB=[]}};
+const pbPut=x=>pbTx('readwrite',s=>s.put(x)),pbDel=id=>pbTx('readwrite',s=>s.delete(id));
+const pbOrd=x=>x.order??x.created??0;
+function pbVisible(){const v=pbView,q=pbQ.trim().toLowerCase();return PB.filter(x=>(!v||x.kind===v)&&(v!=='setups'||pbFilter==='All'||x.grade===pbFilter)&&(!q||((x.title||'')+' '+(x.desc||'')).toLowerCase().includes(q))).sort((a,b)=>v?pbOrd(a)-pbOrd(b):a.kind.localeCompare(b.kind)||pbOrd(a)-pbOrd(b));}
+function pbItem(x,i,L,mv){return`<details class="card pbitem" ${pbOpen.has(x.id)?'open':''} ontoggle="this.open?pbOpen.add('${x.id}'):pbOpen.delete('${x.id}')"><summary><span>${esc(x.title)}</span>${x.kind==='setups'?`<span class="tag">${esc(x.grade||'A')}</span>`:''}${pbView?'':`<span class="tag">${PBK[x.kind].t}</span>`}</summary><div class="pbdesc">${x.desc?esc(x.desc):'<span class="muted">No description.</span>'}</div><div class="actions"><button class="smallbtn" onclick="pbEditOpen('${x.id}')">Edit</button><button class="smallbtn" onclick="pbDelete('${x.id}')">Delete</button>${mv?`<button class="smallbtn" ${i?'':'disabled'} onclick="pbMove('${x.id}',-1)" aria-label="Move up">▲</button><button class="smallbtn" ${i<L.length-1?'':'disabled'} onclick="pbMove('${x.id}',1)" aria-label="Move down">▼</button>`:''}</div></details>`;}
+function renderPlaybook(){const v=pbView,q=pbQ.trim();
+ $('pbTitle').textContent=v?PBK[v].t:'Playbook';$('pbBack').classList.toggle('hidden',!v);$('pbSearch').placeholder=v?`Search ${PBK[v].t.toLowerCase()}…`:'Search your playbook…';
+ $('pbHome').classList.toggle('hidden',!!v||!!q);$('pbFab').classList.toggle('hidden',!v);$('pbChips').classList.toggle('hidden',v!=='setups');
+ $('pbHome').innerHTML=Object.entries(PBK).map(([k,m])=>{const n=PB.filter(x=>x.kind===k).length;return`<button class="pbcard" onclick="pbOpenView('${k}')"><span class="pbname">${m.t}</span><span class="note">${m.s}</span><b>${n} ${n===1?'entry':'entries'}</b></button>`}).join('');
+ if(v==='setups')$('pbChips').innerHTML=['All','A','A+','A++'].map(g=>`<button class="smallbtn ${pbFilter===g?'on':''}" onclick="pbFilter='${g}';renderPlaybook()">${g==='All'?'All':g+' Setup'}</button>`).join('');
+ if(!v&&!q){$('pbList').innerHTML='';return;}
+ const L=pbVisible();$('pbList').innerHTML=L.length?L.map((x,i)=>pbItem(x,i,L,!!v&&!q)).join(''):`<div class="empty">${q?'Nothing found.':`No ${PBK[v].t.toLowerCase()} yet. Tap ＋ to add your first.`}</div>`;}
+function pbOpenView(k){pbView=k;pbQ='';pbFilter='All';$('pbSearch').value='';renderPlaybook();window.scrollTo(0,0);}
+function pbNew(){pbEdit={kind:pbView};pbShow();}
+function pbEditOpen(id){pbEdit=PB.find(x=>x.id===id);if(pbEdit)pbShow();}
+function pbShow(){const k=pbEdit.kind;$('pbEdTitle').textContent=(pbEdit.id?'Edit ':'New ')+PBK[k].n;$('pbT').value=pbEdit.title||'';$('pbD').value=pbEdit.desc||'';$('pbG').value=pbEdit.grade||'A';$('pbGWrap').style.display=k==='setups'?'':'none';$('pbEditor').classList.remove('hidden');setTimeout(()=>$('pbT').focus(),50);}
+function pbClose(){$('pbEditor').classList.add('hidden');pbEdit=null;}
+async function pbSave(){const t=$('pbT').value.trim();if(!t)return toast('Add a title');const e=pbEdit,x={...e,id:e.id||crypto.randomUUID(),kind:e.kind,title:t,desc:$('pbD').value,order:e.order??Date.now(),created:e.created||Date.now(),updated:Date.now()};if(x.kind==='setups')x.grade=$('pbG').value;
+ try{await pbPut(x);await pbLoad();pbOpen.add(x.id);pbClose();renderPlaybook();toast('Saved');}catch(err){toast('Could not save — reload the app and try again');}}
+async function pbDelete(id){if(!confirm('Delete this entry?'))return;await pbDel(id);pbOpen.delete(id);await pbLoad();renderPlaybook();}
+async function pbMove(id,d){const L=pbVisible(),i=L.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;const a=L[i],b=L[j];let oa=pbOrd(a),ob=pbOrd(b);if(oa===ob)ob=oa+d;a.order=ob;b.order=oa;await pbPut(a);await pbPut(b);await pbLoad();renderPlaybook();}
+$('pbEditor').addEventListener('click',e=>{if(e.target===$('pbEditor'))pbClose()});
+const _rfPB=refresh;refresh=async function(){await _rfPB();await pbLoad();if(!$('playbook').classList.contains('hidden'))renderPlaybook();};
+const _goPB=go;go=function(p){_goPB(p);if(p==='playbook'){pbView=null;pbQ='';$('pbSearch').value='';renderPlaybook();pbLoad().then(renderPlaybook);}};
+(function(){const b=document.createElement('button');b.dataset.page='playbook';b.textContent='Playbook';b.setAttribute('aria-label','Playbook');b.onclick=()=>go('playbook');$('nav').appendChild(b);})();
 
 init();
 </script>
