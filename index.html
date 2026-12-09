@@ -75,7 +75,7 @@ nav button[data-page=capital]::before{content:"◈"}
 @media(max-width:700px){#toast{bottom:110px!important}}
 
 /* ===== Playbook ===== */
-nav button[data-page=playbook]::before{content:"❖"}
+#moreMenu button[data-page=playbook]::before{content:"❖"}
 .pbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:6px}
 .pbcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 20px;color:var(--text);box-shadow:0 6px 20px #0005}
 .pbcard:hover{border-color:#6ea8ff}.pbname{font-size:19px;font-weight:700}.pbcard b{color:#6ea8ff;font-size:13px;margin-top:8px}
@@ -551,8 +551,8 @@ function openMarket(){$('mkChooser').classList.remove('hidden');}
 async function setMarket(m){MARKET=m;localStorage.setItem('tj_market',m);sessionStorage.setItem('tj_asked','1');$('mkChooser').classList.add('hidden');applyMarket();try{resetForm()}catch{};await refresh();$('coachLog').innerHTML='';go('dashboard');}
 $('optionType').addEventListener('change',()=>{if(MARKET==='forex')$('direction').value=$('optionType').value==='SELL'?'short':'long'});
 fields.push('market','fxPnl');
-const _csi=cloudSignIn;cloudSignIn=async function(){const r=await _csi.apply(this,arguments);sessionStorage.removeItem('tj_asked');openMarket();return r;};
-applyMarket();if(!sessionStorage.getItem('tj_asked'))openMarket();
+
+applyMarket();if(!localStorage.getItem('tj_market'))openMarket();
 
 /* ===== Capital tracking (per market) ===== */
 const capList=()=>LS('tj_cap_'+MARKET,[]),CAPL={initial:'Starting capital',deposit:'Deposit',withdrawal:'Withdrawal'},sgn=x=>x.type==='withdrawal'?-1:1;
@@ -643,7 +643,7 @@ async function pbMove(id,d){const L=pbVisible(),i=L.findIndex(x=>x.id===id),j=i+
 $('pbEditor').addEventListener('click',e=>{if(e.target===$('pbEditor'))pbClose()});
 const _rfPB=refresh;refresh=async function(){await _rfPB();await pbLoad();if(!$('playbook').classList.contains('hidden'))renderPlaybook();};
 const _goPB=go;go=function(p){_goPB(p);if(p==='playbook'){pbView=null;pbQ='';$('pbSearch').value='';renderPlaybook();pbLoad().then(renderPlaybook);}};
-(function(){const b=document.createElement('button');b.dataset.page='playbook';b.textContent='Playbook';b.setAttribute('aria-label','Playbook');b.onclick=()=>go('playbook');$('nav').appendChild(b);})();
+(function(){const b=document.createElement('button');b.dataset.page='playbook';b.textContent='Playbook';b.setAttribute('aria-label','Playbook');b.onclick=()=>go('playbook');const m=$('moreMenu');m.insertBefore(b,m.children[1]);})();
 
 init();
 </script>
